@@ -1,8 +1,6 @@
 import { horarios, links, textos } from '../data/info.js'
 import logoNegro from '../assets/logo.png'
 import salsaBachata from '../assets/salsa-bachata.png'
-import { portada } from '../data/fotos.js'
-import { CameraIcon } from './Icons.jsx'
 
 /** Calcula la próxima clase a partir de hoy y la hora actual. */
 function proximaClase(ahora = new Date()) {
@@ -50,23 +48,6 @@ export default function Hero() {
           </a>
         </div>
 
-        <div className="hero__photo">
-          <div className="hero__ring" aria-hidden="true" />
-          <figure className="hero__frame">
-            <img
-              src={portada.src}
-              width={portada.w}
-              height={portada.h}
-              alt={portada.alt}
-              fetchpriority="high"
-              style={{ objectPosition: portada.pos }}
-            />
-            <a className="hero__more" href="#fotos">
-              <CameraIcon size={18} />
-              Ver todas las fotos
-            </a>
-          </figure>
-        </div>
       </div>
 
       <div className="marquee" aria-hidden="true">

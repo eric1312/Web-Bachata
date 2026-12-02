@@ -1,0 +1,30 @@
+# Despliegue gratis en Render (https://render.com): "New + → Blueprint" y elegí el repo de GitHub.
+services:
+  - type: web
+    name: martin-del-valle
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run server
+    healthCheckPath: /api/salud
+    envVars:
+      - key: NODE_VERSION
+        value: 22.13.0
+      - key: DB_PROVIDER
+        value: sqlserver
+      - key: TRUST_PROXY
+        value: "1"
+      - key: VITE_SITE_URL
+        sync: false   # https://www.tu-dominio.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SQLSERVER_HOST
+        sync: false
+      - key: SQLSERVER_DATABASE
+        sync: false
+      - key: SQLSERVER_USER
+        sync: false
+      - key: SQLSERVER_PASSWORD
+        sync: false

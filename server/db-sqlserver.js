@@ -4,29 +4,63 @@ import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
 
-const DEFAULT_CONN =
-  'Driver={ODBC Driver 17 for SQL Server};Server=(localdb)\\MSSQLLocalDB;Database=MartinDelValle;Trusted_Connection=yes;'
+/** Arma la cadena de conexión a partir de variables simples del .env (evita errores de comillas/barras). */
+function armarConexion() {
+  const e = process.env
+  const directa = (e.SQLSERVER_CONNECTION || '').replace(/^["']|["']$/g, '').trim()
+  if (/server\s*=/i.test(directa)) return directa.replace(/\\\\/g, '\\') // admite \\ doble por error
+  const servidor = (e.SQLSERVER_SERVER || '(localdb)\\MSSQLLocalDB').trim().replace(/\\\\/g, '\\')
+  const base = (e.SQLSERVER_DATABASE || 'MartinDelValle').trim()
+  const driver = (e.SQLSERVER_DRIVER || 'ODBC Driver 17 for SQL Server').trim()
+  return `Driver={${driver}};Server=${servidor};Database=${base};Trusted_Connection=yes;`
+}
 
 const esc = (t) => t.replace(/[\\%_[]/g, '\\$&')
 
-export async function abrirSqlServer(conexion = process.env.SQLSERVER_CONNECTION || DEFAULT_CONN) {
-  let sql
-  try {
-    sql = require('mssql/msnodesqlv8')
-  } catch {
-    throw new Error('Falta instalar el conector de SQL Server. Ejecutá:  npm install mssql msnodesqlv8')
+/** Servidor remoto (nube): usuario y contraseña de SQL Server por TCP, sin msnodesqlv8. */
+const esRemoto = () => Boolean(process.env.SQLSERVER_HOST)
+
+export async function abrirSqlServer() {
+  let sql, pool
+  if (esRemoto()) {
+    const e = process.env
+    try {
+      sql = require('mssql')
+    } catch {
+      throw new Error('Falta instalar el conector de SQL Server. Ejecutá:  npm install mssql')
+    }
+    const host = e.SQLSERVER_HOST.trim().replace(/^tcp:/i, '')
+    console.log(`Conectando a SQL Server remoto: ${host} / base ${e.SQLSERVER_DATABASE || 'MartinDelValle'}`)
+    pool = await new sql.ConnectionPool({
+      server: host,
+      port: Number(e.SQLSERVER_PORT) || 1433,
+      database: (e.SQLSERVER_DATABASE || 'MartinDelValle').trim(),
+      user: e.SQLSERVER_USER,
+      password: e.SQLSERVER_PASSWORD,
+      options: { encrypt: e.SQLSERVER_ENCRYPT !== '0', trustServerCertificate: e.SQLSERVER_TRUST_CERT === '1' },
+      connectionTimeout: 30000,
+      pool: { max: 5, idleTimeoutMillis: 30000 },
+    }).connect()
+  } else {
+    const conexion = armarConexion()
+    console.log('Conectando a SQL Server con:', conexion)
+    try {
+      sql = require('mssql/msnodesqlv8')
+    } catch {
+      throw new Error('Falta instalar el conector de SQL Server. Ejecutá:  npm install mssql msnodesqlv8')
+    }
+
+    // Nombre de la base: se crea sola si no existe (conectando primero a "master")
+    const m = conexion.match(/Database=([^;]+)/i)
+    const nombreDb = m ? m[1].trim() : 'MartinDelValle'
+    if (!/^[A-Za-z0-9_]+$/.test(nombreDb)) throw new Error('Nombre de base inválido (usá letras, números y _).')
+
+    const admin = await new sql.ConnectionPool({ connectionString: conexion.replace(/Database=[^;]+/i, 'Database=master') }).connect()
+    await admin.request().query(`IF DB_ID(N'${nombreDb}') IS NULL CREATE DATABASE [${nombreDb}]`)
+    await admin.close()
+    pool = await new sql.ConnectionPool({ connectionString: conexion }).connect()
   }
 
-  // Nombre de la base: se crea sola si no existe (conectando primero a "master")
-  const m = conexion.match(/Database=([^;]+)/i)
-  const nombreDb = m ? m[1].trim() : 'MartinDelValle'
-  if (!/^[A-Za-z0-9_]+$/.test(nombreDb)) throw new Error('Nombre de base inválido (usá letras, números y _).')
-
-  const admin = await new sql.ConnectionPool({ connectionString: conexion.replace(/Database=[^;]+/i, 'Database=master') }).connect()
-  await admin.request().query(`IF DB_ID(N'${nombreDb}') IS NULL CREATE DATABASE [${nombreDb}]`)
-  await admin.close()
-
-  const pool = await new sql.ConnectionPool({ connectionString: conexion }).connect()
   await pool.request().query(`
     IF OBJECT_ID(N'dbo.inscripciones', N'U') IS NULL
     CREATE TABLE dbo.inscripciones (

@@ -1,8 +1,9 @@
 import Reveal from './Reveal.jsx'
+import Carrusel from './Carrusel.jsx'
 import { ArrowIcon, CameraIcon } from './Icons.jsx'
-import { destacadas, fotos } from '../data/fotos.js'
+import { fotos } from '../data/fotos.js'
 
-/** Vista previa de la galería dentro de la página: 6 fotos + botón para ver todas. */
+/** Carrusel de fotos dentro de la página + botón para abrir la galería completa. */
 export default function GaleriaPreview() {
   return (
     <section id="galeria" className="section section--dark gprev">
@@ -13,32 +14,18 @@ export default function GaleriaPreview() {
             <span className="title--orange">de fotos</span>
           </Reveal>
           <Reveal as="p" className="gprev__lead" delay={80}>
-            El baile y la música de Martin, en imágenes.
+            El baile y la música de Martin, en imágenes. Deslizá o usá las flechas.
           </Reveal>
         </div>
+      </div>
 
-        <ul className="gprev__grid">
-          {destacadas.map((f, i) => (
-            <Reveal as="li" key={f.id} className={`gprev__tile gprev__tile--${i + 1}`} delay={i * 70}>
-              <a href={`#fotos/${f.id}`} aria-label={`Ver foto: ${f.alt}`}>
-                <img
-                  src={f.thumb}
-                  width={f.tw}
-                  height={f.th}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  style={{ objectPosition: f.pos }}
-                />
-              </a>
-            </Reveal>
-          ))}
-        </ul>
+      <Carrusel fotos={fotos} />
 
-        <Reveal className="center" delay={120}>
+      <div className="container">
+        <Reveal className="center gprev__more" delay={120}>
           <a className="btn btn--primary gprev__btn" href="#fotos">
             <CameraIcon />
-            Ver las {fotos.length} fotos
+            Ver todas en la galería
             <ArrowIcon />
           </a>
         </Reveal>

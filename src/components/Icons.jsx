@@ -71,3 +71,15 @@ export const ArrowIcon = ({ size = 18 }) => (
     <path d="M5 12h14M13 6l6 6-6 6" />
   </svg>
 )
+
+export const PlayIcon = ({ size = 20 }) => (
+  <svg {...base} width={size} height={size} fill="currentColor" strokeWidth={1.5}>
+    <path d="M8 5.5v13l11-6.5z" />
+  </svg>
+)
+
+export const PauseIcon = ({ size = 20 }) => (
+  <svg {...base} width={size} height={size} fill="currentColor" strokeWidth={1.5}>
+    <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+  </svg>
+)

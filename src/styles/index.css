@@ -121,6 +121,7 @@ ul {
   .gal,
   .gal__li,
   .lb__img,
+  .car__slide,
   .fab::after,
   .hero__next-dot {
     animation: none !important;
@@ -394,15 +395,15 @@ ul {
 .hero__grid {
   position: relative;
   display: grid;
-  gap: 8px;
-  align-items: end;
+  place-items: center;
+  padding-block: 28px 56px;
 }
 .hero__copy {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 18px;
-  padding-bottom: 8px;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
 }
 .hero__logo {
   width: min(100%, 440px);
@@ -418,6 +419,7 @@ ul {
 .hero__cta {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
   margin-top: 6px;
 }
@@ -453,103 +455,12 @@ ul {
   }
 }
 
-.hero__photo {
-  position: relative;
-  display: grid;
-  place-items: end center;
-  padding: 24px 0 36px;
-}
-.hero__ring {
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  width: min(86vw, 420px);
-  aspect-ratio: 1;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: linear-gradient(160deg, var(--orange-light), var(--orange-deep) 70%);
-  animation: float 7s ease-in-out infinite;
-}
-@keyframes float {
-  50% {
-    transform: translateY(-14px);
-  }
-}
-.hero__frame {
-  position: relative;
-  margin: 0;
-  width: min(78vw, 340px);
-  aspect-ratio: 2 / 3;
-  border-radius: 999px 999px 32px 32px;
-  overflow: hidden;
-  border: 4px solid var(--cream);
-  background: #1a1410;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
-}
-.hero__frame::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: linear-gradient(to top, rgba(11, 11, 12, 0.65), transparent 35%);
-}
-.hero__frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.hero__more {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  bottom: 14px;
-  translate: -50% 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  padding: 9px 16px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  text-decoration: none;
-  color: var(--cream);
-  background: rgba(11, 11, 12, 0.55);
-  border: 1px solid rgba(251, 233, 204, 0.35);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: background 0.2s ease, color 0.2s ease;
-}
-.hero__more:hover {
-  background: var(--orange);
-  color: #fff;
-}
-
 @media (min-width: 900px) {
   .hero__grid {
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 24px;
-    min-height: min(760px, calc(100vh - 80px));
-    padding-bottom: 0;
-  }
-  .hero__copy {
-    align-self: center;
-    padding-bottom: 60px;
+    min-height: min(680px, calc(100vh - 80px));
   }
   .hero__lema {
-    font-size: 1.12rem;
-  }
-  .hero__photo {
-    align-self: center;
-    padding: 20px 0 40px;
-  }
-  .hero__frame {
-    width: auto;
-    height: clamp(420px, 68vh, 640px);
-  }
-  .hero__ring {
-    width: min(40vw, 470px);
+    font-size: 1.15rem;
   }
 }
 
@@ -1034,56 +945,125 @@ ul {
   color: rgba(251, 233, 204, 0.8);
   max-width: 28rem;
 }
-.gprev__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 150px;
-  grid-auto-flow: dense;
-  gap: 10px;
-  margin-bottom: 36px;
-}
-.gprev__tile {
-  position: relative;
-  overflow: hidden;
-  border-radius: 18px;
-  background: #1a1410;
-}
-.gprev__tile--1 {
-  grid-row: span 2;
-}
-.gprev__tile--2 {
-  grid-column: span 2;
-}
-.gprev__tile a,
-.gprev__tile img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.gprev__tile img {
-  object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.gprev__tile a:hover img {
-  transform: scale(1.06);
-}
 .gprev__btn {
   gap: 10px;
 }
-@media (min-width: 640px) {
-  .gprev__grid {
-    grid-auto-rows: 200px;
-  }
+.gprev__more {
+  margin-top: 28px;
 }
 @media (min-width: 900px) {
   .gprev__head {
     grid-template-columns: 1fr 1fr;
     align-items: end;
   }
-  .gprev__grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: 230px;
-    gap: 14px;
+}
+
+/* ---------- Carrusel ---------- */
+.car {
+  --car-h: 420px;
+}
+.car__pista {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding: 6px 0 18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.car__pista::-webkit-scrollbar {
+  display: none;
+}
+.car__slide {
+  flex: none;
+  height: var(--car-h);
+  max-width: 86vw;
+  scroll-snap-align: center;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #1a1410;
+  opacity: 0.55;
+  transform: scale(0.93);
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.car__slide.is-activa {
+  opacity: 1;
+  transform: none;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+}
+.car__slide a,
+.car__slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.car__slide img {
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.car__slide a {
+  cursor: zoom-in;
+}
+.car__ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 4px var(--gutter) 0;
+}
+.car__btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(251, 233, 204, 0.4);
+  background: rgba(11, 11, 12, 0.6);
+  color: var(--cream);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.car__btn:hover {
+  background: var(--orange);
+  border-color: var(--orange);
+}
+.car__info {
+  display: grid;
+  gap: 6px;
+  width: min(34vw, 220px);
+  text-align: center;
+}
+.car__num {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: rgba(251, 233, 204, 0.8);
+}
+.car__barra {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(251, 233, 204, 0.18);
+  overflow: hidden;
+}
+.car__barra i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--orange);
+  transition: width 0.4s ease;
+}
+@media (min-width: 640px) {
+  .car {
+    --car-h: 480px;
+  }
+}
+@media (min-width: 1100px) {
+  .car {
+    --car-h: 540px;
   }
 }
 
