@@ -6,6 +6,7 @@ if (!url && existsSync('.env')) {
   const m = readFileSync('.env', 'utf8').match(/^VITE_SITE_URL=(.+)$/m)
   if (m) url = m[1].trim()
 }
+if (!url && (process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL)) url = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL}`
 url = (url || '').replace(/\/$/, '')
 if (!url || url.includes('tu-dominio')) {
   console.warn('\n⚠️  VITE_SITE_URL todavía es de ejemplo. Editá el archivo .env con tu dominio real antes de publicar.\n')
