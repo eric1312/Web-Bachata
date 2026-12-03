@@ -13,7 +13,7 @@ try {
 
 const server = createServer(manejar)
 server.listen(PORT, () =>
-  console.log(`✅ Servidor listo en http://localhost:${PORT}  (base: ${(process.env.DB_PROVIDER || 'sqlite') === 'sqlserver' ? 'SQL Server' : process.env.DB_PATH || './server/data/martin.db'})`)
+  console.log(`✅ Servidor listo en http://localhost:${PORT}  (base: ${({ turso: 'Turso', sqlserver: 'SQL Server' })[(process.env.DB_PROVIDER || '').toLowerCase()] || process.env.DB_PATH || './server/data/martin.db'})`)
 )
 
 const salir = () => {
